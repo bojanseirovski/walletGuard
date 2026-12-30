@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wallet Sentinel</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z"/><path class="tick" d="m8.5 12 2.5 2.5 4.5-5"/></svg>
+      <span>Wallet Sentinel</span>
+    </div>
+    <nav role="tablist">
+      <button role="tab" class="tab active" data-view="scan" aria-selected="true">Scan</button>
+      <button role="tab" class="tab" data-view="rules" aria-selected="false">Rules</button>
+      <button role="tab" class="tab" data-view="lists" aria-selected="false">Address lists</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="view-scan" class="view">
+      <form id="scan-form" class="card scan-form" autocomplete="off">
+        <label class="field chain">
+          <span>Chain</span>
+          <select id="chain"></select>
+        </label>
+        <label class="field address">
+          <span>Wallet address</span>
+          <input id="address" spellcheck="false" required>
+        </label>
+        <button type="submit" id="scan-btn" class="primary">Scan wallet</button>
+        <p id="chain-hint" class="hint"></p>
+      </form>
+
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+
+      <div id="results" hidden>
+        <div class="summary">
+          <div class="card score-card">
+            <div class="gauge" id="gauge"><span id="score">0</span></div>
+            <div>
+              <div class="level" id="level"></div>
+              <div class="muted" id="level-text"></div>
+            </div>
+          </div>
+          <div class="card stats">
+            <div><span class="label">Balance</span><span id="balance" class="value"></span></div>
+            <div><span class="label">Activity scanned</span><span id="count" class="value"></span></div>
+            <div><span class="label">Period</span><span id="period" class="value small"></span></div>
+          </div>
+        </div>
+        <ul id="notes" class="notes"></ul>
+        <h2>Findings</h2>
+        <div id="findings"></div>
+        <h2>Activity</h2>
+        <div class="card table-wrap">
+          <table>
+            <thead><tr><th>When</th><th>What</th><th>Counterparty</th><th>Flags</th></tr></thead>
+            <tbody id="activity"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="history-box" class="card history" hidden>
+        <h2>Recent scans</h2>
+        <ul id="history"></ul>
+      </div>
+    </section>
+
+    <section id="view-rules" class="view" hidden>
+      <form id="rules-form" class="card">
+        <h2>Rules</h2>
+        <p class="muted">Turn checks on or off and tune their thresholds. Changes apply to the next scan.</p>
+        <div id="rule-toggles" class="toggles"></div>
+
+        <h3>Amounts</h3>
+        <div class="grid">
+          <label class="field"><span>Wallet drained when a payment takes at least (% of balance)</span><input type="number" step="1" min="1" max="100" id="drain_percent"></label>
+          <label class="field"><span>Unusually large = more than this × the wallet's median payment</span><input type="number" step="0.5" min="1" id="outlier_multiplier"></label>
+          <label class="field"><span>Payments needed before judging what's typical</span><input type="number" step="1" min="1" id="outlier_min_history"></label>
+        </div>
+        <div class="thresholds">
+          <div><h4>Large payment threshold per asset</h4><div id="large_outflow"></div></div>
+          <div><h4>Dust threshold per asset</h4><div id="dust_threshold"></div></div>
+        </div>
+
+        <h3>Timing</h3>
+        <div class="grid">
+          <label class="field"><span>Burst: at least this many payments…</span><input type="number" min="2" id="burst_count"></label>
+          <label class="field"><span>…within this many minutes</span><input type="number" min="1" id="burst_window_minutes"></label>
+          <label class="field"><span>Quiet hours start (0–23)</span><input type="number" min="0" max="23" id="quiet_hours_start"></label>
+          <label class="field"><span>Quiet hours end (0–23)</span><input type="number" min="0" max="23" id="quiet_hours_end"></label>
+        </div>
+        <p class="muted small" id="tz-note"></p>
+
+        <h3>Addresses and history</h3>
+        <div class="grid">
+          <label class="field"><span>Learning period before "new address" alerts (days)</span><input type="number" min="0" id="baseline_days"></label>
+          <label class="field"><span>Lookalike: matching characters at start and end</span><input type="number" min="2" max="12" id="lookalike_chars"></label>
+          <label class="field"><span>Most recent activity to scan</span><input type="number" min="10" max="2000" step="10" id="history_limit"></label>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="primary">Save rules</button>
+          <button type="button" id="reset-rules" class="ghost">Restore defaults</button>
+          <span id="rules-status" class="muted" role="status"></span>
+        </div>
+      </form>
+    </section>
+
+    <section id="view-lists" class="view" hidden>
+      <form id="lists-form" class="card">
+        <h2>Address lists</h2>
+        <p class="muted">One address per line. Add a note after a <code>#</code>, like <code>GABC… # fake support account</code>.</p>
+        <div class="grid two">
+          <label class="field"><span>Blocklist: always flag these</span><textarea id="blocklist" rows="12" spellcheck="false"></textarea></label>
+          <label class="field"><span>Trusted: never flag these as new, dust or lookalike</span><textarea id="trusted" rows="12" spellcheck="false"></textarea></label>
+        </div>
+        <div class="actions">
+          <button type="submit" class="primary">Save lists</button>
+          <span id="lists-status" class="muted" role="status"></span>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="foot muted small">
+    Runs on your computer. Scans read public blockchain data and send only the address you enter to the chain's data source.
+    Findings are warnings, not proof of fraud. <span id="version"></span>
+  </footer>
+  <script src="/static/app.js"></script>
+</body>
+</html>
