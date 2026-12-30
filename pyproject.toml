@@ -1,0 +1,9 @@
+[project]
+name = "wallet-sentinel"
+version = "0.1.0"
+description = "Scan a crypto wallet and flag activity that looks like fraud or an account takeover."
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

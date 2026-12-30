@@ -1,0 +1,25 @@
+# Wallet Sentinel — SoloHost package (docker-compose.yml)
+services:
+  web:
+    image: ghcr.io/bojanseirovski/wallet-sentinel:0.1.0
+    restart: unless-stopped
+    labels:
+      pi.ui.primary: "true"
+    ports:
+      - "127.0.0.1:18473:8080"
+    environment:
+      TZ: '${TZ}'
+      DEFAULT_CHAIN: '${DEFAULT_CHAIN}'
+      PI_HORIZON_URL: '${PI_HORIZON_URL}'
+      ETHERSCAN_API_KEY: '${ETHERSCAN_API_KEY}'
+    volumes:
+      - sentinel_data:/data            # rules, address lists and recent scans
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+
+volumes:
+  sentinel_data:

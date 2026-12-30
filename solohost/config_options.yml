@@ -1,0 +1,45 @@
+title: Wallet Sentinel
+eyebrow: SoloHost App
+description: >
+  Scan a wallet for signs of fraud or account takeover. Everything runs on this
+  computer; scans only send the address you enter to the chain's public data source.
+footer_hint: Rules, blocklists and trusted addresses are edited inside the app.
+output_file: .env
+after_save: >
+  Saved. Reinstall or restart the app to apply. To try it right away, pick
+  "Demo wallet" in the app and press Scan.
+fields:
+  - name: DEFAULT_CHAIN
+    label: Chain selected when the app opens
+    type: select
+    default: pi-mainnet
+    options:
+      - value: pi-mainnet
+        label: Pi Mainnet
+      - value: pi-testnet
+        label: Pi Testnet
+      - value: stellar
+        label: Stellar
+      - value: bitcoin
+        label: Bitcoin
+      - value: ethereum
+        label: Ethereum (needs an Etherscan API key)
+      - value: demo
+        label: Demo wallet (sample data)
+  - name: TZ
+    label: Your time zone
+    type: text
+    default: "UTC"
+    help: An IANA time zone such as Europe/Berlin or America/New_York. Used for the quiet-hours rule and for displayed times.
+  - name: PI_HORIZON_URL
+    label: Pi Mainnet data source (Horizon URL)
+    type: text
+    default: "https://api.mainnet.minepi.com"
+    help: Leave as is to use Pi's public API. To use the Horizon API of your own Pi node instead, enter its address as seen from a container, for example http://host.docker.internal:31401.
+  - name: ETHERSCAN_API_KEY
+    label: Etherscan API key (optional)
+    type: password
+    required: false
+    preserve_if_blank: true
+    help: Enables Ethereum, Polygon, Arbitrum, OP Mainnet, Base and BNB Smart Chain. Get a free key at etherscan.io. Some chains need a paid Etherscan plan.
+    env_comment: Optional. Without it, EVM chains are shown as needing setup.
